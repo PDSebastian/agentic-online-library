@@ -38,7 +38,9 @@ Evoluția compose-ului:
 
 ## Trusa
 
-Piesele se scot în `online-school` și aici doar se folosesc. Stau în `agentic-ai-java/.claude/`, în părintele celor două repo-uri (le scoți în `online-school`, la F1 și F2: `skills/spring-endpoint` și `skills/paginated-search`), nu în `online-library/` sau `online-school/`:
+Trusa stă în repo-ul `mycode-toolkit` (config Claude), clonat pe disc ca folderul de lucru `agentic-ai-java`: `CLAUDE.md`, `.claude/`, `docs/`, iar `online-shop` / `online-school` / `online-library` clonate înăuntru. Numele sunt aceleași la toți elevii. Pluginurile stau în alt repo, `mycode-plugins`, clonat lângă `agentic-ai-java`.
+
+Piesele se scot în `online-school` și aici doar se folosesc. Până la O stau în `agentic-ai-java/.claude/`, în părintele celor două repo-uri (le scoți în `online-school`, la F1 și F2: `skills/spring-endpoint` și `skills/paginated-search`), nu în `online-library/` sau `online-school/`:
 
 | Piesă | Unde stă |
 |---|---|
@@ -46,9 +48,11 @@ Piesele se scot în `online-school` și aici doar se folosesc. Stau în `agentic
 | agenți | `agentic-ai-java/.claude/agents/<nume>.md` |
 | hooks | `agentic-ai-java/.claude/settings.json` + `.claude/hooks/*.sh` |
 | workflows | `agentic-ai-java/.claude/workflows/<nume>.js` |
-| plugin (de la O) | `agentic-ai-java/trusa/`: toată trusa mutată din `.claude/` |
+| plugin (de la O) | repo-ul separat `mycode-plugins`, clonat lângă `agentic-ai-java` (`../mycode-plugins`): marketplace + pluginul `mycode-toolkit`, cu toată trusa mutată din `.claude/` |
 
 Frontmatter: agent = `name`, `description`, `tools`, `model`, `skills`; skill = `name`, `description` (`templates/` lângă `SKILL.md` e opțional).
+
+`mycode-plugins` are forma magazinului din lecția de pluginuri (`claude-ai/plugins`, `plugins-store`): `.claude-plugin/marketplace.json`, `plugins/mycode-toolkit/` (`.claude-plugin/plugin.json`, `skills/`, `agents/`, `hooks/`, `workflows/`), `review.sh`, `verdict.schema.json`, `tests/`. Marketplace-ul are numele repo-ului. Pluginul se instalează din el și rulează în CI-ul proiectelor, pe PR; lecția de pluginuri se parcurge înainte de O.
 
 Fiecare pas are în `FEATURES.md` rândul „Piesa e gata când”: fișierul piesei există și piesa e folosită în `online-library` fără explicații în plus. Dacă pică aici, repari piesa, nu codul. Fiecare pas are și caseta „Nou față de online-school” (ce se schimbă față de proiectul-pereche).
 
@@ -67,9 +71,9 @@ Cerut înainte de U-a: lecția de client în stack-ul ales (componente, rutare, 
 | F4 | împrumuturi: termene, stare calculată, penalizare, 409; migrările `loans` (`member_id`, `member_email`, `member_name`) și catalogul de pornire; handlerul generic 500 | F4 | — (+ handlerul 500) | hooks · gărzi pe migrări, `.env` și realm, la Stop `mvn -q test` |
 | U-a | clientul: schelet, login, catalog; `config.json`; câte un test Playwright pe ecran | U1–U3 + „Clienții Angular și Vue” | login OIDC cu PKCE în SPA | skills · `<stack>-screen` |
 | U-b | clientul: formularul de carte, „Împrumuturile mele” și ecranul bibliotecarului | U4 | — | workflows · `ecran-az` (skill → `tester` → `reviewer`) |
-| O | stiva în compose: `api` și clientul cu `build:`, nginx ca intrare unică pe 8170; compose-ul de până atunci devine `docker-compose.local.yaml` | Ops + nginx + `docker-compose.local.yaml` | nginx | plugins · `trusa/` + skill `compose-stack` |
+| O | stiva în compose: `api` și clientul cu `build:`, nginx ca intrare unică pe 8170; compose-ul de până atunci devine `docker-compose.local.yaml` | Ops + nginx + `docker-compose.local.yaml` | nginx | plugins · `mycode-plugins` (`mycode-toolkit`) + skill `compose-stack`, CI pe PR |
 | F5 | `online-library-ai`: server MCP, token cu scope `mcp`, un rol de client pe unealtă, `/mcp` în nginx | F5 + „MCP cu permisiuni” | server MCP | mcp · skill `mcp-tool` |
-| F6 | RAG pe cărți + regulamentul din `knowledge/`, pgvector în ambele compose-uri, ecranul asistentului în client | F6 + U5 | RAG (embeddings + pgvector) | rag · trusa întreagă |
+| F6 | RAG pe cărți + regulamentul din `knowledge/`, pgvector în ambele compose-uri, ecranul asistentului în client | F6 + U5 | RAG (embeddings + pgvector) | rag · tot `mycode-toolkit` |
 
 Un pas se închide doar cu „Gata când” verificat prin rulare, cu „Piesa e gata când” îndeplinit și cu `mvn verify` verde (în `online-library-api`; de la F5 și în `online-library-ai`).
 
