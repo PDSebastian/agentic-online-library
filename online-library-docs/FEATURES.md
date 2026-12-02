@@ -8,16 +8,11 @@ Fiecare pas are aceeași formă:
 |---|---|
 | Construiești | rezultatul pasului |
 | Tipar din model | secțiunea din `online-shop/online-shop-docs/FEATURES.md` (și fișierele din `online-shop/`) de citit înainte |
-| Piesa de trusă | lecția și piesa Claude Code construite pe pasul acesta (`PLAN.md`, „Trusa”) |
-| Cum | piesa se scoate în `online-school` și aici doar o folosești |
-| Piesa e gata când | fișierul piesei există și piesa e folosită în `online-library` fără explicații în plus |
 | NEW | cel mult o noțiune nouă; `—` dacă nu e niciuna |
 | Migrări | fișierele Flyway; numerotarea în `STRUCTURA_BD.md` |
 | Rute | ce apare în `api-contract.md` |
 
 Fiecare pas are și caseta „Nou față de online-school” (ce se schimbă față de proiectul-pereche; restul e același tipar).
-
-În `online-library` piesele din trusă sunt cele scoase în `online-school` (`PLAN.md`, „Trusa”): le folosești, nu le refaci.
 
 ## „Gata când”: setup comun
 
@@ -57,9 +52,6 @@ Fiecare pas cu migrare se verifică și prin pornirea API-ului pe baza de dezvol
 |---|---|
 | Construiești | `Book` de la migrare la testele de integrare; `Clock` injectat |
 | Tipar din model | F1 — `Product` CRUD (`git show` pe cele patru commit-uri) |
-| Piesa de trusă | skills · `spring-endpoint` |
-| Cum | cu piesa din online-school; dacă pică aici, repari piesa, nu codul. |
-| Piesa e gata când | `.claude/skills/spring-endpoint/SKILL.md` (din `online-school`) există și `Book` CRUD iese din ea fără explicații în plus |
 | NEW | — |
 | Migrări | `V1__create_books.sql` |
 | Rute | `GET /api/books`, `GET /api/books/{id}`, `POST /api/books`, `PUT /api/books/{id}`, `DELETE /api/books/{id}` |
@@ -87,9 +79,6 @@ Gata când (fără token; de la F3a aceleași comenzi cu `-H "Authorization: Bea
 |---|---|
 | Construiești | `Author`, relația many-to-many cu `Book`, `GET /api/books` paginat cu filtre |
 | Tipar din model | F2 — `Category` + căutare paginată |
-| Piesa de trusă | skills · `paginated-search` |
-| Cum | cu piesa din online-school; dacă pică aici, repari piesa, nu codul. |
-| Piesa e gata când | `.claude/skills/paginated-search/SKILL.md` (din `online-school`) există și căutarea paginată iese din ea fără explicații în plus |
 | NEW | — |
 | Migrări | `V2__create_authors.sql` (`authors` + `book_authors`) |
 | Rute | `GET /api/authors`, `GET /api/authors/{id}`, `POST /api/authors`, `PUT /api/authors/{id}`, `DELETE /api/authors/{id}`; `GET /api/books` cu parametri |
@@ -118,9 +107,6 @@ Gata când:
 |---|---|
 | Construiești | Keycloak în compose, realm importat (înregistrarea oprită), API-ul ca resource server, permisiuni deduse din rol, `GET /api/users/me`, 401 și 403 ca `ProblemDetail`; testele de scriere din F1–F2 trec pe token |
 | Tipar din model | „Trecerea pe Keycloak”, primele trei rânduri (realm, resource server, teste cu token real); fără V6 și fără nginx. De citit în `online-shop-api/src/main/java/ro/mycode/onlineshop/`: `security/{CorsProperties,SecurityConfig,KeycloakJwtAuthenticationConverter,KeycloakRoles,RestAuthenticationEntryPoint,RestAccessDeniedHandler,SecurityErrorWriter}`, `users/model/{Role,Permission,CurrentUser}`, `users/controller/UserController`, `users/dto/UserResponse`, `users/mapper/UserMapper`; în `src/test/java/ro/mycode/onlineshop/`: `TestcontainersConfiguration`, `support/{KeycloakTestContainer,AuthSupport,JwtFixtures}`, `security/{SecurityIT,KeycloakJwtAuthenticationConverterTest}`. Commit-urile `0aa7f9f` / `1ca15cc` amestecă Keycloak cu nginx, MCP, Swagger, monitorizarea: citești fișierele, nu diff-ul. Scrierea se protejează cu `@PreAuthorize("hasAuthority('<PERMISIUNE>')")` pe metodele controllerului, ca în `ProductController`; `SecurityConfig` doar deschide citirile publice |
-| Piesa de trusă | agents · `tester` (trece testele pe token, scrie 401 / 403 / 201 cu token real) + skill `keycloak-resource-server`, preîncărcat în `tester` |
-| Cum | cu piesa din online-school; dacă pică aici, repari piesa, nu codul. |
-| Piesa e gata când | `agentic-ai-java/.claude/agents/tester.md` și `agentic-ai-java/.claude/skills/keycloak-resource-server/SKILL.md` (din `online-school`) există, iar `tester` trece `BookIT` / `AuthorIT` pe token și scrie `SecurityIT` fără explicații în plus; greșelile plantate din fișa ta (`mycode-ai-docs`) sunt prinse |
 | NEW | — (Keycloak e cunoscut: lecția `spring-security-keycloak` e cerută înainte de curs) |
 | Migrări | niciuna: nu există tabel de utilizatori |
 | Rute | `GET /api/users/me`; restul rutelor primesc permisiuni (`api-contract.md`, „Rută → permisiune → roluri”) |
@@ -212,16 +198,6 @@ Gata când (conturile din setup, create cu `create-user.sh` în `online-library-
 - `mvn verify` verde: `SecurityIT` (401 / 403 / 201 cu token real, plus token semnat cu altă cheie → 401), `BookIT` și `AuthorIT` pe token;
 - API-ul pornește pe baza de dezvoltare cu Keycloak pornit și `GET $API/api/books` → `200`.
 
-> **Piesa lui F3a: skillul `keycloak-resource-server`** (scos în `online-school`, folosit aici; preîncărcat în agentul `tester` prin `skills:` în frontmatter, vezi https://code.claude.com/docs/en/sub-agents, „Preload skills into subagents”)
->
-> - realm de producție (`online-library-ops/keycloak/`, fără utilizatori și fără `credentials`) ≠ realm de test (`src/test/resources/keycloak/`, cu utilizatori și parolă); aceleași roluri și clienți în ambele;
-> - scripturile din ops sunt idempotente (`create-user.sh`; mai târziu `add-mcp-permissions.sh`): rulate a doua oară nu strică nimic;
-> - rol → permisiuni se află într-un singur loc, enum-urile de permisiuni, iar converterul din `realm_access.roles` le face autorități; rolurile nu se moștenesc;
-> - 401 și 403 sunt `ProblemDetail`, din handlere de securitate;
-> - compose: `KC_HOSTNAME` cu port, `KC_HEALTH_ENABLED`, healthcheck cu `/dev/tcp` pe 9000 (fără `curl`), volumul `keycloak-data`;
-> - trei niveluri de test: unit, `@WebMvcTest` cu `addFilters = false`, `*IT` cu token real și `SecurityIT` pentru permisiuni;
-> - capcane: realm-ul se importă doar pe volum gol; `sub` din `/api/users/me`, nu din JWT decodat de mână; Swagger public aici, protejat doar în model; clientul public cere PKCE.
-
 ## F3b — auto-înregistrarea
 
 > **Nou față de online-school:** auto-înregistrarea; `LIBRARIAN` fără `MEMBER`.
@@ -230,9 +206,6 @@ Gata când (conturile din setup, create cu `create-user.sh` în `online-library-
 |---|---|
 | Construiești | `registrationAllowed: true` în realm, `MEMBER` în `default-roles-online-library`, `create-user.sh` care scoate rolul implicit la `LIBRARIAN` |
 | Tipar din model | `online-shop-ops/keycloak/online-shop-realm.json` (`registrationAllowed`, `CUSTOMER` în `default-roles-online-shop`) și `online-shop-ops/create-admin.sh` |
-| Piesa de trusă | agents · `reviewer`, read-only (tabelul de permisiuni din contract față de `@PreAuthorize`) |
-| Cum | cu piesa din online-school; dacă pică aici, repari piesa, nu codul. |
-| Piesa e gata când | `.claude/agents/reviewer.md` (din `online-school`) există, cu unelte doar de citire, și, fără explicații în plus, greșelile plantate din fișa ta (`mycode-ai-docs`) sunt prinse și aici |
 | NEW | — (tiparul: model `online-shop-realm.json`) |
 | Migrări | niciuna |
 | Rute | niciuna nouă |
@@ -257,9 +230,6 @@ Gata când:
 |---|---|
 | Construiești | `Loan`, regulile de termene și penalizare, stare calculată, 409, ecranele API ale membrului și ale bibliotecarului, catalogul de pornire; handlerul generic 500 |
 | Tipar din model | F4 — coș și comenzi (plasare într-o tranzacție cu blocare pessimistă pe rândul cărții, stări, listare admin, catalog de pornire) |
-| Piesa de trusă | hooks · gărzi pe migrările deja aplicate, pe `.env` și pe realm cu `credentials`; la Stop `mvn -q test` |
-| Cum | cu piesa din online-school; dacă pică aici, repari piesa, nu codul. |
-| Piesa e gata când | `.claude/settings.json` și `.claude/hooks/*.sh` (din `online-school`) există; hook-urile refuză, cu mesajul lor, fără explicații în plus: greșelile plantate din fișa ta (`mycode-ai-docs`) sunt refuzate |
 | NEW | — (handlerul 500 e din model, nu o noțiune nouă) |
 | Migrări | `V3__create_loans.sql` (`loans`: `member_id`, `member_email`, `member_name`, `book_id`, `borrowed_at`, `due_date`, `returned_at`, `renewed`, `fine`); `V4__seed_catalog.sql` (6 autori, 15 cărți, cel puțin două cu doi autori) |
 | Rute | `POST /api/loans`, `GET /api/loans`, `GET /api/loans/{id}`, `PATCH /api/loans/{id}/renew`, `GET /api/admin/loans`, `PATCH /api/admin/loans/{id}/return` |
@@ -277,7 +247,6 @@ Gata când:
 - `V4` se aplică și peste o bază care are deja cărți și autori introduși de tine (ISBN-uri sau nume care se pot bate): `INSERT IGNORE`, iar legăturile din `book_authors` se fac prin căutare după `isbn` și `full_name`, nu după id-uri fixe.
 
 - **`GlobalExceptionHandler`** (`ro.mycode.onlinelibrary.system`): adaugi explicit două handlere. (1) `@ExceptionHandler(Exception.class)` → `ProblemDetail` 500 cu `detail` fix `Unexpected server error`, fără mesajul excepției; eroarea se loghează cu `log.error` (metodă, cale, excepție). (2) `@ExceptionHandler({AccessDeniedException.class, AuthenticationException.class})` care doar re-aruncă excepția: re-arunci `AccessDeniedException`, altfel 403 de la `@PreAuthorize` (F3a) devine 500. Test unitar `GlobalExceptionHandlerTest` (MockMvc standalone cu `GlobalExceptionHandler`): 500 cu detaliul fix, mesajul excepției nu ajunge la client, eroarea e logată la ERROR, 404 / 409 / 400 / 405 rămân cum erau, `AccessDeniedException` și `AuthenticationException` ies neatinse (`hasRootCauseInstanceOf`). Tipar: `online-shop-api/.../system/GlobalExceptionHandler.java` și `GlobalExceptionHandlerTest.java`.
-- **Hook-uri** (`.claude/settings.json`): `PreToolUse` pe `Edit|Write`: refuz (exit 2) pe un `db/migration/V*.sql` deja comis (`git ls-files`), pe `.env` și pe `*-ops/keycloak/*-realm.json` care ar conține `"credentials"`; `Stop`: `mvn -q test` doar dacă `git status --porcelain` arată schimbări în `*-api/src`. `mvn verify` rămâne în „Gata când”.
 
 Gata când:
 
@@ -296,16 +265,13 @@ Gata când:
 
 | | |
 |---|---|
-| Construiești | `online-library-client/` în stack-ul ales (React + Vite + TypeScript + Tailwind + shadcn, Angular standalone + signals sau Vue), același ca în `online-school`: schelet, login prin Keycloak, catalogul |
+| Construiești | `online-library-client/`, clientul tău (același stack ca în modelul tău), același ca în `online-school`: schelet, login prin Keycloak, catalogul |
 | Tipar din model | U1–U3 din `online-shop-client-react/` (sau `-angular`, `-vue`) și „Clienții Angular și Vue” (`config.json`, aceleași ecrane și texte). Pentru login: `keycloak-js` (`online-shop-client-react/package.json`), `public/silent-check-sso.html`, `src/lib/config.ts`, `e2e/mock-api.ts` și `e2e/auth.spec.ts` (Keycloak interceptat) |
-| Piesa de trusă | skills · `<stack>-screen`, scos în `online-school` din catalog |
-| Cum | cu piesa din online-school; dacă pică aici, repari piesa, nu codul. |
-| Piesa e gata când | `.claude/skills/<stack>-screen/SKILL.md` (din `online-school`) există și catalogul de aici iese din el fără explicații în plus |
 | NEW | login OIDC cu PKCE în SPA |
 | Migrări | niciuna |
 | Rute | consumă `GET /api/books`, `GET /api/authors`, `GET /api/users/me`; nicio rută nouă |
 
-Structura: `src/features/<feature>/` cu `types.ts` · `api.ts` · pagini (la Angular și Vue, echivalentul din model). Adresele se citesc la pornire din `public/config.json`: `{"apiUrl": "http://localhost:8070", "aiUrl": "http://localhost:8085", "keycloakUrl": "http://localhost:8170", "realm": "online-library", "clientId": "online-library-client"}` (de la O: `apiUrl` și `keycloakUrl` = `http://localhost:8170`). `aiUrl` există de la U-a, se folosește la F6.
+Structura: `src/features/<feature>/` cu `types.ts` · `api.ts` · pagini (echivalentul din modelul tău, dacă stack-ul diferă). Adresele se citesc la pornire din `public/config.json`: `{"apiUrl": "http://localhost:8070", "aiUrl": "http://localhost:8085", "keycloakUrl": "http://localhost:8170", "realm": "online-library", "clientId": "online-library-client"}` (de la O: `apiUrl` și `keycloakUrl` = `http://localhost:8170`). `aiUrl` există de la U-a, se folosește la F6.
 
 | Ecran | Ce face |
 |---|---|
@@ -313,8 +279,6 @@ Structura: `src/features/<feature>/` cu `types.ts` · `api.ts` · pagini (la Ang
 | catalog | căutare, filtru pe autor, paginare, exemplare libere; o carte cu doi autori îi arată pe amândoi; vizibil fără cont |
 
 CORS-ul API-ului (`CORS_ALLOWED_ORIGINS`, implicit `http://localhost:5177`) e din F3a.
-
-Ordinea: catalogul cu skill-ul `<stack>-screen` din `online-school` (acolo l-ai scris de mână). Meniul după rol vine la U-b.
 
 Gata când:
 
@@ -328,16 +292,11 @@ Gata când:
 
 | | |
 |---|---|
-| Construiești | formularul de carte, ecranele de împrumut ale membrului și ecranul bibliotecarului, în același client, prin workflow-ul `ecran-az` |
+| Construiești | formularul de carte, ecranele de împrumut ale membrului și ecranul bibliotecarului, în același client |
 | Tipar din model | U4 — coș și comenzi (și U1–U3 pentru formular) |
-| Piesa de trusă | workflows · `ecran-az` |
-| Cum | cu piesa din online-school; dacă pică aici, repari piesa, nu codul. |
-| Piesa e gata când | `.claude/workflows/ecran-az.js` (din `online-school`) există și rulează aici, pe cele trei ecrane, fără explicații în plus |
 | NEW | — |
 | Migrări | niciuna |
 | Rute | `POST` / `PUT /api/books`, `POST /api/loans`, `GET /api/loans`, `PATCH /api/loans/{id}/renew`, `GET /api/admin/loans`, `PATCH /api/admin/loans/{id}/return` |
-
-`ecran-az` = `.claude/workflows/ecran-az.js`, cu `args` = numele ecranului. Faze: ecranul (skill `<stack>-screen`) → testul Playwright (agentul `tester`) → meniul după rol față de contract (agentul `reviewer`). Pe Pro: Dynamic workflows pornit în `/config` (https://code.claude.com/docs/en/workflows).
 
 | Ecran | Ce face |
 |---|---|
@@ -361,9 +320,6 @@ Gata când:
 |---|---|
 | Construiești | `docker-compose.yaml` cu toată stiva (`api` și clientul cu `build:`), nginx ca intrare unică pe 8170, `docker-compose.local.yaml` pentru lucrul din IDE |
 | Tipar din model | „Ops” + `online-shop-ops/nginx/templates/` (inclusiv `local-upstreams.conf.template`) + `docker-compose.local.yaml` (serviciul `nginx`) (și, din „Trecerea pe Keycloak”, rândul cu nginx ca intrare unică) |
-| Piesa de trusă | plugins · trusa din repo-ul `mycode-plugins` (pluginul `mycode-toolkit`), instalată din marketplace și folosită în CI pe PR; plus skill `compose-stack` |
-| Cum | cu piesa din online-school; dacă pică aici, repari piesa, nu codul. |
-| Piesa e gata când | `claude plugin validate ../mycode-plugins` → `Validation passed`; din `online-library/`, `/agents` arată `mycode-toolkit:tester` (plugin instalat din marketplace), un PR din `online-library` cu o greșeală plantată prin prompt pică `claude-review`, iar O în bibliotecă se face cu `compose-stack` din plugin |
 | NEW | nginx |
 | Migrări | niciuna |
 | Rute | niciuna nouă; aceleași căi, acum pe 8170: `/api/`, `/realms/`, `/actuator/` → 404 |
@@ -374,10 +330,6 @@ Gata când:
 - **Keycloak** nu mai publică porturi (`expose: 8180`); `KC_HOSTNAME=http://localhost:8170` rămâne, se adaugă `KC_PROXY_HEADERS=xforwarded`. Emitentul `http://localhost:8170/realms/online-library` e neschimbat, deci tokenurile și realm-ul rămân valabile.
 - **`api` în container** primește două adrese: `KEYCLOAK_ISSUER_URI=http://localhost:8170/realms/online-library` (ce scrie în `iss`) și `KEYCLOAK_JWK_SET_URI=http://keycloak:8180/realms/online-library/protocol/openid-connect/certs` (de unde ia cheile, prin rețeaua compose; `localhost` din container nu e Keycloak). Plus `DB_URL=jdbc:mysql://mysql:3306/online_library`, `CORS_ALLOWED_ORIGINS` (în `.env.example`) și `server.forward-headers-strategy: framework`.
 - Cele două fișiere au același nume de proiect și aceleași volume (`mysql-data-library`, `keycloak-data`): pornești unul sau celălalt, niciodată amândouă. Trecerea fără pierdere de date: `docker compose down` (fără `-v`), apoi celălalt `up`.
-- **Plugin:** trusa trece din `.claude/` în repo-ul `mycode-plugins` (clonat lângă `agentic-ai-java`, `../mycode-plugins`), într-un singur plugin `mycode-toolkit`: `.claude-plugin/plugin.json`, `skills/`, `agents/`, `hooks/hooks.json` + scripturile lui din `hooks/`, `workflows/`; comenzile hook-urilor cu `"${CLAUDE_PLUGIN_ROOT}/hooks/<script>.sh"` (https://code.claude.com/docs/en/plugins-reference). Pluginul are deja skill-ul `diff`, făcut în `online-school`.
-- **Instalare** (scope user): `/plugin marketplace add ../mycode-plugins`, `/plugin install mycode-toolkit@mycode-plugins`, `/reload-plugins`. Versiunea: tag `v0.1.0` în `mycode-plugins`; proiectele o folosesc la un tag fix.
-- **CI pe PR** (`online-library/.github/workflows/ci.yml`, în rădăcina repo-ului): jobul `claude-review` cu `permissions: contents: read`, `fetch-depth: 0` și branch-ul local `main` din `origin/<baza PR-ului>`; al doilea `actions/checkout`, pe `<owner>/mycode-plugins` la `ref: v0.1.0`, în `.mycode-plugins`, cu secretul `PLUGINS_STORE_TOKEN`; Claude Code la versiunea fixată (`claude --version`); `bash .mycode-plugins/review.sh HEAD mycode-toolkit`, cu `CLAUDE_CODE_OAUTH_TOKEN` din secrets; verdictul urcat ca artefact, cu `if: always()`. Al doilea job, `claude-comment` (`needs: claude-review`, `pull-requests: write`, fără Claude), pune review-ul pe PR, cu comentariile pe linii. Workflow-ul îl ceri lui Claude cu promptul din lecția de pluginuri (ex. 6 și 7), cu numele de aici.
-- **Secrete CI:** `gh secret set CLAUDE_CODE_OAUTH_TOKEN` și `gh secret set PLUGINS_STORE_TOKEN` (fine-grained, `Contents: read-only` pe `mycode-plugins`, care e privat), doar în terminal; niciodată în cod, în `.env` sau în `ci.yml`.
 - Clientul: `config.json` cu `apiUrl` și `keycloakUrl` = `http://localhost:8170`.
 
 Gata când:
@@ -387,9 +339,6 @@ Gata când:
 - `curl -s http://localhost:8170/realms/online-library/.well-known/openid-configuration | jq -r .issuer` → `http://localhost:8170/realms/online-library`; `code -H "$(H $LIB)" http://localhost:8170/api/users/me` → `200` (tokenul de dinainte de O merge, aceleași conturi);
 - `curl -s http://localhost:5177/config.json | jq -r .apiUrl` → `http://localhost:8170`; în browser, http://localhost:5177: login, catalog, un împrumut;
 - `docker compose down`, apoi `docker compose -f docker-compose.local.yaml up -d --wait` și API-ul din IDE pe 8070: `curl -s -o /dev/null -w '%{http_code}' http://localhost:8170/api/books` → `200`, iar `totalElements` și conturile sunt aceleași ca înainte (volumele nu s-au pierdut).
-- `claude plugin validate ../mycode-plugins` → `Validation passed`; `bash ../mycode-plugins/tests/ruleaza.sh` → `picate: 0`;
-- din `online-library/`, `/agents` arată `mycode-toolkit:tester` și `mycode-toolkit:reviewer`, cu pluginul instalat în `online-school`, fără pași în plus; `gh secret list` în `online-library` → `CLAUDE_CODE_OAUTH_TOKEN` și `PLUGINS_STORE_TOKEN`;
-- `ci.yml` din `online-library` are aceleași joburi, cu `ref: v0.1.0` (sau tag-ul curent al lui `mycode-plugins`); PR cu o greșeală plantată prin prompt → `claude-review` roșu și comentariu pe linie; PR fără greșeală → verde.
 
 ## F5 — server MCP (`online-library-ai`)
 
@@ -399,9 +348,6 @@ Gata când:
 |---|---|
 | Construiești | serviciu Spring separat, server MCP cu permisiuni pe unealtă, rutat în nginx |
 | Tipar din model | F5 + „Trecerea pe Keycloak”, rândurile „MCP, realm” și „MCP, `online-shop-ai`”; `online-shop-docs/api-contract.md`, „MCP: autorizare”; `online-shop-ai/.../mcp/`, `.../shop/` (clientul HTTP spre API), `probe-mcp.sh` |
-| Piesa de trusă | mcp · skill `mcp-tool` (în pluginul `mycode-toolkit` din `mycode-plugins`) |
-| Cum | cu piesa din online-school; dacă pică aici, repari piesa, nu codul. |
-| Piesa e gata când | `../mycode-plugins/plugins/mycode-toolkit/skills/mcp-tool/SKILL.md` (din `online-school`) există și uneltele de aici ies din el, fiecare cu `@PreAuthorize` și rol de client, fără explicații în plus |
 | NEW | server MCP |
 | Migrări | niciuna |
 | Rute | `POST /mcp` (Streamable HTTP); API-ul nu primește rute noi |
@@ -439,9 +385,6 @@ Gata când:
 |---|---|
 | Construiești | indexare pe pgvector, căutare, răspuns prin Claude; ecranul asistentului în client |
 | Tipar din model | F6 (documentele, indexarea, imaginea) și U5 — asistent; `online-shop-ai/.../assistant/` |
-| Piesa de trusă | rag · tot pluginul `mycode-toolkit` |
-| Cum | cu piesa din online-school; dacă pică aici, repari piesa, nu codul. |
-| Piesa e gata când | `claude plugin validate ../mycode-plugins` → `Validation passed` și `../mycode-plugins/plugins/mycode-toolkit/` conține toate piesele (skills `spring-endpoint`, `paginated-search`, `keycloak-resource-server`, `<stack>-screen`, `compose-stack`, `mcp-tool`, `diff`; agenții `tester` și `reviewer`; hook-urile; workflow-ul `ecran-az`); `bash ../mycode-plugins/tests/ruleaza.sh` → `picate: 0`; F6 se face aici cu ele, fără explicații în plus |
 | NEW | RAG (embeddings + pgvector) |
 | Migrări | niciuna în MySQL; tabelul de vectori îl creează Spring AI (`initialize-schema`) |
 | Rute | `POST /api/assistant/index`, `POST /api/assistant/ask` (în `online-library-ai`; nginx le rutează pe `/api/assistant/`, înaintea lui `/api/`) |
@@ -451,7 +394,7 @@ Gata când:
 - `POST /api/assistant/ask` (autentificat) cu `{question}` → `{answer, sources: [{title, excerpt}]}`; fără `ANTHROPIC_API_KEY` → 503 `The assistant is not configured: ANTHROPIC_API_KEY is missing`.
 - Fără pasaje relevante, răspunde că nu știe, cu `sources` gol, și nu cheamă modelul.
 - **pgvector în ambele compose-uri:** serviciul `pgvector` (`5435:5432`, baza `online_library_ai`, `AI_DB_USERNAME` / `AI_DB_PASSWORD` în `.env.example`), `ai` depinde de el; `ANTHROPIC_API_KEY` doar din `.env`.
-- **Ecranul asistentului** (în client, prin `ecran-az`): întrebare → răspuns, sursele sub răspuns; `aiUrl` din `config.json` trece pe `http://localhost:8170`.
+- **Ecranul asistentului** (în client): întrebare → răspuns, sursele sub răspuns; `aiUrl` din `config.json` trece pe `http://localhost:8170`.
 
 Gata când:
 
