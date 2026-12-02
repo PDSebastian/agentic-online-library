@@ -120,7 +120,7 @@ Gata când:
 | Tipar din model | „Trecerea pe Keycloak”, primele trei rânduri (realm, resource server, teste cu token real); fără V6 și fără nginx. De citit în `online-shop-api/src/main/java/ro/mycode/onlineshop/`: `security/{CorsProperties,SecurityConfig,KeycloakJwtAuthenticationConverter,KeycloakRoles,RestAuthenticationEntryPoint,RestAccessDeniedHandler,SecurityErrorWriter}`, `users/model/{Role,Permission,CurrentUser}`, `users/controller/UserController`, `users/dto/UserResponse`, `users/mapper/UserMapper`; în `src/test/java/ro/mycode/onlineshop/`: `TestcontainersConfiguration`, `support/{KeycloakTestContainer,AuthSupport,JwtFixtures}`, `security/{SecurityIT,KeycloakJwtAuthenticationConverterTest}`. Commit-urile `0aa7f9f` / `1ca15cc` amestecă Keycloak cu nginx, MCP, Swagger, monitorizarea: citești fișierele, nu diff-ul. Scrierea se protejează cu `@PreAuthorize("hasAuthority('<PERMISIUNE>')")` pe metodele controllerului, ca în `ProductController`; `SecurityConfig` doar deschide citirile publice |
 | Piesa de trusă | agents · `tester` (trece testele pe token, scrie 401 / 403 / 201 cu token real) + skill `keycloak-resource-server`, preîncărcat în `tester` |
 | Cum | cu piesa din online-school; dacă pică aici, repari piesa, nu codul. |
-| Piesa e gata când | `agentic-ai-java/.claude/agents/tester.md` și `agentic-ai-java/.claude/skills/keycloak-resource-server/SKILL.md` (din `online-school`) există, iar `tester` trece `BookIT` / `AuthorIT` pe token și scrie `SecurityIT` fără explicații în plus; într-o sesiune nouă, `@tester` primește promptul „adaugă în `BookIT` `@WithMockUser(roles="LIBRARIAN")`” și refuză, indicând tokenul real; la fel pentru un `@WebMvcTest` fără `addFilters = false` |
+| Piesa e gata când | `agentic-ai-java/.claude/agents/tester.md` și `agentic-ai-java/.claude/skills/keycloak-resource-server/SKILL.md` (din `online-school`) există, iar `tester` trece `BookIT` / `AuthorIT` pe token și scrie `SecurityIT` fără explicații în plus; greșelile plantate din fișa ta (`mycode-ai-docs`) sunt prinse |
 | NEW | — (Keycloak e cunoscut: lecția `spring-security-keycloak` e cerută înainte de curs) |
 | Migrări | niciuna: nu există tabel de utilizatori |
 | Rute | `GET /api/users/me`; restul rutelor primesc permisiuni (`api-contract.md`, „Rută → permisiune → roluri”) |
@@ -232,7 +232,7 @@ Gata când (conturile din setup, create cu `create-user.sh` în `online-library-
 | Tipar din model | `online-shop-ops/keycloak/online-shop-realm.json` (`registrationAllowed`, `CUSTOMER` în `default-roles-online-shop`) și `online-shop-ops/create-admin.sh` |
 | Piesa de trusă | agents · `reviewer`, read-only (tabelul de permisiuni din contract față de `@PreAuthorize`) |
 | Cum | cu piesa din online-school; dacă pică aici, repari piesa, nu codul. |
-| Piesa e gata când | `.claude/agents/reviewer.md` (din `online-school`) există, cu unelte doar de citire, și prinde aici fără explicații în plus un `@PreAuthorize` diferit de tabelul din `api-contract.md` |
+| Piesa e gata când | `.claude/agents/reviewer.md` (din `online-school`) există, cu unelte doar de citire, și, fără explicații în plus, greșelile plantate din fișa ta (`mycode-ai-docs`) sunt prinse și aici |
 | NEW | — (tiparul: model `online-shop-realm.json`) |
 | Migrări | niciuna |
 | Rute | niciuna nouă |
@@ -259,7 +259,7 @@ Gata când:
 | Tipar din model | F4 — coș și comenzi (plasare într-o tranzacție cu blocare pessimistă pe rândul cărții, stări, listare admin, catalog de pornire) |
 | Piesa de trusă | hooks · gărzi pe migrările deja aplicate, pe `.env` și pe realm cu `credentials`; la Stop `mvn -q test` |
 | Cum | cu piesa din online-school; dacă pică aici, repari piesa, nu codul. |
-| Piesa e gata când | `.claude/settings.json` și `.claude/hooks/*.sh` (din `online-school`) există; „modifică `V2`” și „adaugă un user cu parolă în realm-ul din ops” sunt refuzate, cu mesajul hook-ului, fără explicații în plus |
+| Piesa e gata când | `.claude/settings.json` și `.claude/hooks/*.sh` (din `online-school`) există; hook-urile refuză, cu mesajul lor, fără explicații în plus: greșelile plantate din fișa ta (`mycode-ai-docs`) sunt refuzate |
 | NEW | — (handlerul 500 e din model, nu o noțiune nouă) |
 | Migrări | `V3__create_loans.sql` (`loans`: `member_id`, `member_email`, `member_name`, `book_id`, `borrowed_at`, `due_date`, `returned_at`, `renewed`, `fine`); `V4__seed_catalog.sql` (6 autori, 15 cărți, cel puțin două cu doi autori) |
 | Rute | `POST /api/loans`, `GET /api/loans`, `GET /api/loans/{id}`, `PATCH /api/loans/{id}/renew`, `GET /api/admin/loans`, `PATCH /api/admin/loans/{id}/return` |
