@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: online-library-api
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3308/online_library}
+    username: ${DB_USERNAME:library}
+    password: ${DB_PASSWORD:library}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: ${PORT:8070}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
