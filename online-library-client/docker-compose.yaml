@@ -1,0 +1,33 @@
+name: online-library-client
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: online_library
+      MYSQL_USER: ${DB_USERNAME:-library}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-library}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ../online-library-api
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/online_library
+      DB_USERNAME: ${DB_USERNAME:-library}
+      DB_PASSWORD: ${DB_PASSWORD:-library}
+      PORT: 8070
+    ports:
+      - "127.0.0.1:8070:8070"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql-data:

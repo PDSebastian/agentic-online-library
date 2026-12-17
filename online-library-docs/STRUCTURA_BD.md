@@ -5,11 +5,12 @@ MySQL 8.4, `utf8mb4`, schema doar prin Flyway. Banii: `DECIMAL(10,2)`.
 | Migrare | Ce face | Feature |
 |---|---|---|
 | `V1__create_books.sql` | `books` | F1 |
-| `V2__create_authors.sql` | `authors` + `book_authors` | F2 |
-| `V3__create_loans.sql` | `loans` | F4 |
-| `V4__seed_catalog.sql` | 6 autori, 15 cărți | F4 |
+| `V2__create_users.sql` | `users` | F3a |
+| `V3__create_authors.sql` | `authors` + `book_authors` | F2 |
+| `V4__create_loans.sql` | `loans` | F4 |
+| `V5__seed_catalog.sql` | 6 autori, 15 cărți | F4 |
 
-Nu există tabel de utilizatori: conturile stau în Keycloak (F3a și F3b nu au migrare).
+Conturile stau în API, în `users` (de la F3a); parola doar ca hash BCrypt. F3b nu are migrare.
 
 ## `books`
 
@@ -38,12 +39,23 @@ Nu există tabel de utilizatori: conturile stau în Keycloak (F3a și F3b nu au 
 
 PK pe (`book_id`, `author_id`).
 
+## `users`
+
+| Coloană | Tip | Reguli |
+|---|---|---|
+| `id` | `BIGINT` | PK, auto increment; `sub` din token |
+| `email` | `VARCHAR(255)` | NOT NULL, UNIQUE |
+| `password_hash` | `VARCHAR(100)` | NOT NULL, BCrypt |
+| `full_name` | `VARCHAR(120)` | NOT NULL |
+| `role` | `VARCHAR(20)` | NOT NULL (`MEMBER`, `LIBRARIAN`) |
+| `created_at` | `DATETIME(6)` | NOT NULL |
+
 ## `loans`
 
 | Coloană | Tip | Reguli |
 |---|---|---|
 | `id` | `BIGINT` | PK, auto increment |
-| `member_id` | `VARCHAR(36)` | NOT NULL, `sub` din tokenul Keycloak |
+| `member_id` | `BIGINT` | NOT NULL, FK → `users.id` (`sub` din token) |
 | `member_email` | `VARCHAR(160)` | NOT NULL, emailul din token la împrumut |
 | `member_name` | `VARCHAR(120)` | NOT NULL, numele din token la împrumut |
 | `book_id` | `BIGINT` | NOT NULL, FK → `books.id` |

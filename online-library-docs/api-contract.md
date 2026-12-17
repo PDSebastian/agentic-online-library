@@ -4,12 +4,12 @@ Contractul dintre `online-library-api`, `online-library-ai` și `online-library-
 
 ## Adresa de bază
 
-| Etapă | API | AI (`/api/assistant/`, `/mcp`) | Keycloak |
-|---|---|---|---|
-| până la O (api din IDE) | `http://localhost:8070` | `http://localhost:8085` | `http://localhost:8170` |
-| de la O (nginx, intrare unică) | `http://localhost:8170` | `http://localhost:8170` | `http://localhost:8170` |
+| Etapă | API | AI (`/api/assistant/`, `/mcp`) |
+|---|---|---|
+| până la O (api din IDE) | `http://localhost:8070` | `http://localhost:8085` |
+| de la O (nginx, intrare unică) | `http://localhost:8170` | `http://localhost:8170` |
 
-De la O, nginx rutează: `/api/assistant/` și `/mcp` → `online-library-ai`, `/api/` → `online-library-api`, `/realms/` → Keycloak; `/actuator/` → 404. Căile rămân cele de mai jos, nginx nu taie prefixe. Keycloak nu mai e publicat direct, dar emitentul rămâne `http://localhost:8170/realms/online-library` în toate etapele. Clientul își citește adresele din `config.json`.
+De la O, nginx rutează: `/api/assistant/` și `/mcp` → `online-library-ai`, `/api/` → `online-library-api`; `/actuator/` → 404. Căile rămân cele de mai jos, nginx nu taie prefixe. Clientul își citește adresele din `config.json`.
 
 ## Erori
 
@@ -22,7 +22,7 @@ La 400 de validare apare și `errors`: `{"isbn": "must have exactly 13 digits"}`
 | Cod | Când |
 |---|---|
 | 400 | corp sau parametri invalizi |
-| 401 | fără token sau token invalid (și pe rutele publice, dacă trimiți un token invalid sau expirat) |
+| 401 | rută protejată fără token sau cu token invalid / expirat; login greșit (pe rutele publice un token invalid se ignoră) |
 | 403 | token valid, fără permisiunea cerută |
 | 404 | resursa nu există (sau nu e a ta) |
 | 409 | regulă de business încălcată |
@@ -30,56 +30,49 @@ La 400 de validare apare și `errors`: `{"isbn": "must have exactly 13 digits"}`
 
 ## Autentificare
 
-Token Keycloak în `Authorization: Bearer <token>`. API-ul nu are rute de login sau de înregistrare și nu ține parole: membrii se înregistrează singuri pe pagina Keycloak, bibliotecarii îi creează adminul.
+Conturile stau în API, în tabela `users` (de la F3a). Tokenul îl emite API-ul la login și se trimite în `Authorization: Bearer <token>`.
 
 | Cine | Cum apare contul | Rol |
 |---|---|---|
-| membru | se înregistrează singur, pe pagina de înregistrare a Keycloak (de la F3b) | `MEMBER`, dat automat |
-| bibliotecar | îl creează adminul, în consola Keycloak sau cu `online-library-ops/create-user.sh` | `LIBRARIAN` (doar acesta: `create-user.sh` scoate rolul implicit `MEMBER`; din consolă îl scoți tu) |
+| membru | se înregistrează singur, `POST /api/auth/register` | `MEMBER`, mereu (cererea nu are câmp de rol) |
+| bibliotecar | creat la pornirea API-ului din `ADMIN_EMAIL` / `ADMIN_PASSWORD`, dacă emailul nu există | `LIBRARIAN` |
 
 | Rută | Acces | Corp | Răspuns |
 |---|---|---|---|
+| `POST /api/auth/register` | public | `RegisterRequest` | 201 `UserResponse` / 400 / 409 |
+| `POST /api/auth/login` | public | `LoginRequest` | 200 `TokenResponse` / 400 / 401 |
 | `GET /api/users/me` | autentificat | — | 200 `UserResponse` / 401 |
 
 ```
-UserResponse  {id, email, fullName, roles: [string], authorities: [string]}
+RegisterRequest {email, password (min. 8), fullName}
+LoginRequest    {email, password}
+TokenResponse   {accessToken, tokenType: "Bearer", expiresIn: 900}
+UserResponse    {id, email, fullName, roles: [string], authorities: [string]}
 ```
 
-`id` este id-ul contului din Keycloak (`sub`).
-
-Tokenul: RS256, emis de realm-ul `online-library`. API-ul verifică semnătura și `iss`. Folosește `sub`, `email`, `name` și `realm_access.roles`; permisiunile se deduc din rol, în cod. `roles` și `authorities` din `UserResponse` vin doar din rolurile cunoscute (`MEMBER`, `LIBRARIAN`); `offline_access`, `uma_authorization` și `default-roles-online-library` se ignoră. `online-library-ai` validează același token, față de același emitent.
-
-Clienții din realm:
-
-| Client | Tip | Pentru |
-|---|---|---|
-| `online-library-client` | public, PKCE | clientul web; redirect `http://localhost:5177/*` și `http://localhost:5178/*` (portul Playwright), origini `http://localhost:5177` și `http://localhost:5178` |
-| `online-library-cli` | public, parolă directă; poate cere scope-ul `mcp` | curl, Postman, teste, Claude Code |
-| `online-library-mcp` | resursa serverului MCP, fără login propriu | poartă rolurile uneltelor (vezi „MCP: autorizare”), din F5 |
-
-Nu există client public pentru aplicații MCP (în model: `online-shop-mcp-client`): fără descoperirea OAuth, nu are cine să-l folosească; tokenul pentru Claude Code se ia cu `online-library-cli`.
+- `id` este id-ul din `users` (același cu `sub` din token); `roles` = `["<rolul contului>"]`, `authorities` = permisiunile rolului.
+- Email folosit → 409 `Email '…' is already registered`. Email inexistent și parolă greșită → același 401, `Invalid email or password`.
+- Tokenul: HS256, semnat cu `JWT_SECRET`, valabil 15 minute. Claim-uri: `sub` (id-ul contului), `email`, `name`, `role`, `permissions`. Permisiunile se deduc din rol la login și se citesc din `permissions` la fiecare cerere.
 
 ```bash
-curl -s -d grant_type=password -d client_id=online-library-cli \
-  --data-urlencode "username=<email>" --data-urlencode "password=<parola>" \
-  http://localhost:8170/realms/online-library/protocol/openid-connect/token | jq -r .access_token
+curl -s -X POST http://localhost:8070/api/auth/login -H 'Content-Type: application/json' \
+  -d '{"email":"<email>","password":"<parola>"}' | jq -r .accessToken
 ```
-
-Pentru `/mcp` se adaugă `-d scope=mcp`.
 
 | Rol | Permisiuni |
 |---|---|
 | `MEMBER` | `LOAN_CREATE`, `LOAN_READ_OWN` |
 | `LIBRARIAN` | `BOOK_WRITE`, `AUTHOR_WRITE`, `LOAN_READ_ALL`, `LOAN_MANAGE` |
 
-Rolurile nu se moștenesc: bibliotecarul nu împrumută. Un cont creat cu `create-user.sh` are un singur rol; ambele roluri le are doar dacă adminul i le dă.
+Rolurile nu se moștenesc: bibliotecarul nu împrumută.
 
-Înregistrarea se face doar în browser (formularul Keycloak): `http://localhost:8170/realms/online-library/account` → „Sign in” → „Register”. `online-library-client` e public și cere PKCE (S256), deci un login prin cod fără browser nu merge fără `code_challenge`; pentru curl și teste se folosește `online-library-cli` (parolă directă).
+Secțiunile despre `online-library-ai` și MCP sunt încă scrise pe Keycloak; se adaptează la conturile din API când ajungi la ele (F5, F6).
 
 ## Rută → permisiune → roluri
 
 | Rută | Permisiune | Roluri |
 |---|---|---|
+| `POST /api/auth/register`, `POST /api/auth/login` | public | oricine |
 | `GET /api/users/me` | autentificat | `MEMBER`, `LIBRARIAN` |
 | `GET /api/authors`, `GET /api/authors/{id}` | public | oricine |
 | `GET /api/books`, `GET /api/books/{id}` | public | oricine |
